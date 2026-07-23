@@ -1,0 +1,23 @@
+{
+  "@@locale": "id",
+  "accept": "Terima",
+  "accepted": "Diterima",
+  "add": "Tambah",
+  "address": "Alamat",
+  "cancel": "Batal",
+  "create": "Buat",
+  "dashboard": "Dasbor",
+  "email": "Email",
+  "error": "Kesalahan",
+  "language": "Bahasa",
+  "loading": "Memuat...",
+  "login": "Masuk",
+  "logout": "Keluar",
+  "password": "Kata sandi",
+  "profile": "Profil",
+  "save": "Simpan",
+  "search": "Cari",
+  "settings": "Pengaturan",
+  "success": "Berhasil",
+  "phoneNumber": "Nomor telepon"
+}

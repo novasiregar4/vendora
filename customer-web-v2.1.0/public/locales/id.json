@@ -1,0 +1,40 @@
+{
+  "address": {
+    "deliveryAddress": "Alamat Pengiriman",
+    "selectAddress": "Pilih Alamat"
+  },
+  "add": "Tambah",
+  "apply": "Terapkan",
+  "cancel": "Batal",
+  "cart": "Keranjang",
+  "checkout": {
+    "freeShipping": "Gratis"
+  },
+  "close": "Tutup",
+  "created": "Dibuat",
+  "currency": "Mata Uang",
+  "delete": "Hapus",
+  "edit": "Ubah",
+  "email": "Email",
+  "error": "Terjadi kesalahan",
+  "loading": "Memuat...",
+  "login": "Masuk",
+  "logout": "Keluar",
+  "no": "Tidak",
+  "order": "Pesanan",
+  "orders": "Pesanan",
+  "phone": "Nomor telepon",
+  "products": "Produk",
+  "profile": "Profil",
+  "save": "Simpan",
+  "search": "Cari",
+  "settings": "Pengaturan",
+  "success": "Berhasil",
+  "yes": "Ya",
+  "userLayout": {
+    "myWishlists": "Daftar Keinginan Saya"
+  },
+  "wishlist_create_new": "Buat Daftar Keinginan",
+  "wishlist_empty_title": "Belum ada daftar keinginan",
+  "wishlist_empty_description": "Buat daftar keinginan pertama Anda untuk menyimpan produk favorit"
+}

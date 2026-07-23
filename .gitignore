@@ -1,0 +1,30 @@
+# Flutter
+**/build/
+**/.dart_tool/
+**/.packages
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# Android
+**/.gradle/
+**/android/.gradle/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+
+# iOS
+**/ios/Pods/
+**/ios/.symlinks/
+
+# IDE
+**/.idea/
+**/.vscode/
+
+# Dart
+**/.pub-cache/
+
+# Node
+**/node_modules/
+
+# Logs
+*.log

@@ -1,0 +1,21 @@
+import 'package:flutter/material.dart';
+
+/// Indonesia-first defaults used when system settings or a user preference are absent.
+///
+/// Server-provided settings continue to take precedence once they are available.
+class IndonesiaLocalization {
+  const IndonesiaLocalization._();
+
+  static const Locale locale = Locale('id');
+  static const String localeName = 'id_ID';
+  static const String languageCode = 'id';
+  static const String countryCode = 'ID';
+  static const String countryName = 'Indonesia';
+  static const String phonePrefix = '+62';
+  static const String currencyCode = 'IDR';
+  static const String currencySymbol = 'Rp';
+  static const String timeZone = 'Asia/Jakarta';
+  static const String datePattern = 'dd/MM/yyyy';
+  static const String dateTimePattern = 'dd/MM/yyyy HH:mm';
+  static const String timePattern = 'HH:mm';
+}

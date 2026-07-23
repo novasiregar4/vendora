@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "65294717767",
+    "project_id": "vendora-seller",
+    "storage_bucket": "vendora-seller.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:65294717767:android:ea8a9284ba89a1c76d7262",
+        "android_client_info": {
+          "package_name": "com.hyperlocal.seller"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGLINNORzIxHPlQhxvhKskDZwiVsHhksQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
