@@ -14,7 +14,29 @@ warnings: list[str] = []
 
 
 def read(path: str) -> str:
-    return (ROOT / path).read_text(encoding="utf-8")
+    try:
+        return (ROOT / path).read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        failures.append(f"{path}: cannot read source ({error})")
+        return ""
+
+
+def read_json(path: str) -> dict[str, object]:
+    source = read(path)
+    if not source:
+        return {}
+
+    try:
+        value = json.loads(source)
+    except json.JSONDecodeError as error:
+        failures.append(f"{path}: invalid JSON ({error})")
+        return {}
+
+    if not isinstance(value, dict):
+        failures.append(f"{path}: expected a JSON object")
+        return {}
+
+    return value
 
 
 def require(path: str, values: list[str]) -> None:
@@ -34,24 +56,32 @@ require(
 )
 
 flutter_roots = [
-    "customer-app-v2.1.0/hyperLocal-multivendor-eCommerce-customer-app-v2.1.0",
+    "customer-app-v2.1.0",
     "rider-app-v2.1.0",
     "seller-app-v2.1.0",
 ]
 for root in flutter_roots:
     require(
         f"{root}/lib/config/indonesia_localization.dart",
-        ["Locale('id')", "'id_ID'", "'Asia/Jakarta'", "'IDR'", "'Rp'", "'+62'"],
+        [
+            "Locale('id')",
+            "'id_ID'",
+            "'Asia/Jakarta'",
+            "'IDR'",
+            "'Rp'",
+            "'+62'",
+            "toJakarta",
+        ],
     )
-    json.loads(read(f"{root}/lib/l10n/app_id.arb"))
+    read_json(f"{root}/lib/l10n/app_id.arb")
 
 require(
     f"{flutter_roots[0]}/lib/config/global.dart",
     ["case 'en':", "return const Locale('en');", "return 'en';"],
 )
 
-web_en = json.loads(read("customer-web-v2.1.0/public/locales/en.json"))
-web_id = json.loads(read("customer-web-v2.1.0/public/locales/id.json"))
+web_en = read_json("customer-web-v2.1.0/public/locales/en.json")
+web_id = read_json("customer-web-v2.1.0/public/locales/id.json")
 missing_web = sorted(set(web_en) - set(web_id))
 if missing_web:
     warnings.append(
@@ -59,8 +89,8 @@ if missing_web:
     )
 
 for root in flutter_roots:
-    en = json.loads(read(f"{root}/lib/l10n/app_en.arb"))
-    indonesian = json.loads(read(f"{root}/lib/l10n/app_id.arb"))
+    en = read_json(f"{root}/lib/l10n/app_en.arb")
+    indonesian = read_json(f"{root}/lib/l10n/app_id.arb")
     missing = {key for key in en if not key.startswith("@")} - set(indonesian)
     if missing:
         warnings.append(
@@ -71,7 +101,7 @@ legacy_checks = {
     "backend-admin-seller-frashcode-v2.1.0/resources/views/seller/pos/index.blade.php": [
         r'placeholder="\+91'
     ],
-    "customer-app-v2.1.0/hyperLocal-multivendor-eCommerce-customer-app-v2.1.0/lib/screens/search_page/view/search_page.dart": [
+    "customer-app-v2.1.0/lib/screens/search_page/view/search_page.dart": [
         r"localeId:\s*'en_US'"
     ],
     "customer-web-v2.1.0/src/components/Cart/TipSection.tsx": [r"\$\{tip\}", r">\$</span>"],
@@ -93,6 +123,22 @@ legacy_checks = {
     ],
     "customer-web-v2.1.0/src/components/Modals/ProductModal.tsx": [
         r"currencySymbol\}\s*\{totalPrice\.toFixed"
+    ],
+    "customer-web-v2.1.0/src/components/Modals/ProductVariantModal2.tsx": [
+        r"currencySymbol\}\s*\$\{totalPrice\.toFixed",
+        r"currencySymbol\}\s*\{totalPrice\.toFixed",
+    ],
+    "customer-app-v2.1.0/lib/screens/wallet_page/widgets/transaction_card.dart": [
+        r"AppHelpers\.currency\}\$\{amountValue\.toStringAsFixed"
+    ],
+    "rider-app-v2.1.0/lib/screens/pockets/transactions/widgets/transaction_card.dart": [
+        r"return\s+['\"]\$currency\$\{amountValue\.toStringAsFixed"
+    ],
+    "seller-app-v2.1.0/lib/screen/more_page/view/wallet/view/transaction_history_page.dart": [
+        r"HiveStorage\.currencySymbol\}\$\{item\.amount"
+    ],
+    "rider-app-v2.1.0/lib/screens/dashboard/view/notification_list_page.dart": [
+        r"\.format\(dateTime\.toLocal\(\)\)"
     ],
     f"{flutter_roots[0]}/lib/config/global.dart": [
         r"case\s+['\"]en['\"]\s*:\s*return\s+IndonesiaLocalization\.locale"

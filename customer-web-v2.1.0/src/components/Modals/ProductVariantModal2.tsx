@@ -17,6 +17,7 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { handleAddToCart } from "@/helpers/functionalHelpers";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
+import { formatLocalizedCurrency } from "@/config/localization";
 
 interface ProductVariantModalProps {
   isOpen: boolean;
@@ -451,7 +452,7 @@ const ProductVariantModal: FC<ProductVariantModalProps> = ({
             >
               {selectedVariant.stock === 0
                 ? t("product_modal.out_of_stock")
-                : `${currencySymbol} ${totalPrice.toFixed(2)}`}
+                : formatLocalizedCurrency(totalPrice, currencySymbol)}
             </Button>
           </div>
         </ModalFooter>

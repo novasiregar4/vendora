@@ -18,6 +18,7 @@ import 'package:hyper_local/utils/widgets/toast_message.dart';
 import 'package:intl/intl.dart';
 
 import '../../../config/helper.dart';
+import '../../../config/indonesia_localization.dart';
 
 class NotificationListPage extends StatefulWidget {
   const NotificationListPage({super.key});
@@ -129,8 +130,21 @@ class _NotificationListPageState extends State<NotificationListPage> {
       dateTime = DateTime.parse(notification.createdAt);
     } catch (e) {}
 
-    final timeStr = dateTime != null ? DateFormat('hh:mm a').format(dateTime.toLocal()) : '';
-    final dateStr = dateTime != null ? DateFormat('dd MMM').format(dateTime.toLocal()) : '';
+    final jakartaDateTime = dateTime != null
+        ? IndonesiaLocalization.toJakarta(dateTime)
+        : null;
+    final timeStr = jakartaDateTime != null
+        ? DateFormat(
+            IndonesiaLocalization.timePattern,
+            IndonesiaLocalization.localeName,
+          ).format(jakartaDateTime)
+        : '';
+    final dateStr = jakartaDateTime != null
+        ? DateFormat(
+            'dd MMM',
+            IndonesiaLocalization.localeName,
+          ).format(jakartaDateTime)
+        : '';
 
     // ────────────────────────────────────────────────
     // We always provide background when secondaryBackground is used

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hyper_local_seller/config/colors.dart';
-import 'package:hyper_local_seller/config/hive_storage.dart';
 import 'package:hyper_local_seller/l10n/app_localizations.dart';
 import 'package:hyper_local_seller/utils/time_utils.dart';
 import 'package:hyper_local_seller/utils/ui_utils.dart';
+import 'package:hyper_local_seller/utils/currency_formatter.dart';
 import 'package:hyper_local_seller/widgets/custom/card_shimmers.dart';
 import 'package:hyper_local_seller/widgets/custom/custom_scaffold.dart';
 
@@ -170,7 +170,7 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
                             ),
                           ),
                           Text(
-                            '${isCredit ? "+" : "-"}${HiveStorage.currencySymbol}${item.amount}',
+                            '${isCredit ? "+" : "-"} ${CurrencyFormatter.formatAmount(item.amount)}',
                             style: TextStyle(
                               fontSize: UIUtils.tileTitle(screenType),
                               fontWeight: FontWeight.bold,

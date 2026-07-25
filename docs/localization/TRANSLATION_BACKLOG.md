@@ -1,20 +1,20 @@
 # Translation backlog
 
 Status: Open content debt  
-Inventory date: 2026-07-21  
+Inventory date: 2026-07-25
 Owner: Product content/localization, with engineering validation support
 
 ## Classification
 
-The 3,018 untranslated entries are **content debt, not engineering debt**. English fallback prevents raw keys from reaching users, but the Indonesia-first experience remains substantially English until product-approved copy is supplied. Priority describes user impact, not implementation complexity.
+The 3,017 untranslated entries are **content debt, not engineering debt**. English fallback prevents raw keys from reaching users, but the Indonesia-first experience remains substantially English until product-approved copy is supplied. Priority describes user impact, not implementation complexity.
 
 | Surface | Remaining entries | Evidence |
 |---|---:|---|
 | Customer web | 431 | Product-supplied top-level backlog units present in `public/locales/en.json` and absent from `id.json` |
-| Customer app | 733 | English ARB messages absent from `app_id.arb` |
+| Customer app | 732 | English ARB messages absent from `app_id.arb` |
 | Rider app | 846 | `missing-zindagi.txt` Indonesian inventory |
 | Seller app | 1,008 | `missing.txt` Indonesian inventory |
-| **Total** | **3,018** | Repository source inventory |
+| **Total** | **3,017** | Repository source inventory |
 
 ## Priority backlog
 
@@ -50,4 +50,4 @@ The 3,018 untranslated entries are **content debt, not engineering debt**. Engli
 
 The backlog count changes only when a translated source entry is reviewed and merged; generated fallback files do not count as completed translation.
 
-Web inventory note: 431 is the approved top-level-key inventory, not a recursive leaf-message count. A recursive source comparison currently finds 1,443 missing English leaf paths (with 10 Indonesian-only leaves). Keep the milestone total at the supplied 3,018 inventory units while content operations define the canonical leaf-level counting method.
+Web inventory note: 431 is the approved top-level-key inventory, not a recursive leaf-message count. A recursive source comparison previously found 1,443 missing English leaf paths (with 10 Indonesian-only leaves). The 3,017 total above reflects the current source verifier; content operations should still define the canonical web leaf-level counting method.

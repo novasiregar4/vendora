@@ -6,6 +6,8 @@ import 'package:hyper_local/config/helper.dart';
 import 'package:hyper_local/utils/widgets/custom_card.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../config/indonesia_localization.dart';
+import '../../../../utils/currency_formatter.dart';
 import '../../../system_settings/bloc/system_settings_bloc.dart';
 import '../model/Transaction_model.dart';
 
@@ -231,18 +233,14 @@ class TransactionCard extends StatelessWidget {
   }
 
   String _formatAmount(String? amount, String? currencyCode, String currency) {
-    if (amount == null) return '0';
-
-    final double amountValue = double.tryParse(amount) ?? 0;
-
-    return '$currency${amountValue.toStringAsFixed(2)}';
+    return CurrencyFormatter.formatAmountWithSymbol(currency, amount);
   }
 
   String _formatDate(String? dateStr) {
     if (dateStr == null) return 'N/A';
     try {
-      final date = DateTime.parse(dateStr);
-      final now = DateTime.now();
+      final date = IndonesiaLocalization.toJakarta(DateTime.parse(dateStr));
+      final now = IndonesiaLocalization.toJakarta(DateTime.now());
       final difference = now.difference(date);
 
       if (difference.inDays == 0) {
@@ -257,7 +255,10 @@ class TransactionCard extends StatelessWidget {
       } else if (difference.inDays < 30) {
         return '${(difference.inDays / 7).floor()}w ago';
       } else {
-        return DateFormat('dd MMM').format(date);
+        return DateFormat(
+          'dd MMM',
+          IndonesiaLocalization.localeName,
+        ).format(date);
       }
     } catch (e) {
       return dateStr;
