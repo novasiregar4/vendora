@@ -1,0 +1,12 @@
+{
+  "cart": "Keranjang",
+  "checkout": "Bayar",
+  "orders": "Pesanan",
+  "success": "Berhasil",
+  "failed": "Gagal",
+  "home": "Beranda",
+  "profile": "Profil",
+  "search": "Cari",
+  "login": "Masuk",
+  "register": "Daftar"
+}

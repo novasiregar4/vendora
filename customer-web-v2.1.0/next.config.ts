@@ -20,6 +20,10 @@ const { version = "0" } = packageJson;
 const isExport = process.env.NEXT_PUBLIC_SSR !== "true";
 
 const nextConfig: NextConfig = {
+  i18n: {
+    locales: ["id", "en"],
+    defaultLocale: "id",
+  },
   transpilePackages: ["@heroui/system", "@heroui/react"],
   turbopack: {},
   reactStrictMode: true,
@@ -54,8 +58,8 @@ const nextConfig: NextConfig = {
     removeConsole:
       process.env.NODE_ENV === "production"
         ? {
-            exclude: ["error", "warn"],
-          }
+          exclude: ["error", "warn"],
+        }
         : false,
   },
   async headers() {

@@ -48,6 +48,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(CurrencyService::class, function ($app) {
             return new CurrencyService($app->make(SettingService::class));
         });
+
+        // Register default Payment Gateway Adapter dynamically based on .env
+        $this->app->bind(\App\Interfaces\PaymentGatewayInterface::class, function ($app) {
+            return \App\Services\Payments\PaymentGatewayManager::resolve();
+        });
     }
 
     /**

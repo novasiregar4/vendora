@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'success' => 'Berhasil',
+    'failed' => 'Gagal',
+    'cart' => 'Keranjang',
+    'orders' => 'Pesanan',
     'created_successfully' => 'Data berhasil dibuat.',
     'updated_successfully' => 'Data berhasil diperbarui.',
     'deleted_successfully' => 'Data berhasil dihapus.',

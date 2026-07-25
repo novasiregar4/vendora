@@ -71,7 +71,7 @@ return [
     |
     */
 
-    'timezone' => $localization['timezone'],
+    'timezone' => 'Asia/Jakarta',
 
     /*
     |--------------------------------------------------------------------------
@@ -84,11 +84,11 @@ return [
     |
     */
 
-    'locale' => $localization['locale'],
+    'locale' => 'id',
 
     'fallback_locale' => $localization['fallback_locale'],
 
-    'faker_locale' => $localization['faker_locale'],
+    'faker_locale' => 'id_ID',
 
     /*
     |--------------------------------------------------------------------------
