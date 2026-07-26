@@ -1,6 +1,7 @@
 
 import Flutter
 import UIKit
+import GoogleMaps
 import flutter_local_notifications
 
 
@@ -17,6 +18,7 @@ import flutter_local_notifications
 
      application.registerForRemoteNotifications()
 
+    GMSServices.provideAPIKey("AIzaSyAvbCPLLVoRcl2IifpuDoBYUCd6SbtQHSk")
     GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

@@ -73,10 +73,11 @@ class TimeUtils {
   }
 
   static DateTime? _parseDate(String dateStr) {
-    // 1. Try ISO 8601
+    // 1. Try ISO 8601 with optional offset fallback
     try {
-      return DateTime.parse(dateStr);
+      return IndonesiaLocalization.parseBackendDate(dateStr);
     } catch (_) {}
+
 
     // 2. Try "d MMM, yyyy" (e.g., "26 Jan, 2026")
     try {

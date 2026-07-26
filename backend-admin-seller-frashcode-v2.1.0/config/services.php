@@ -41,6 +41,20 @@ return [
         ],
     ],
 
+    'midtrans' => [
+        'merchant_id' => env('MIDTRANS_MERCHANT_ID', ''),
+        'client_key' => env('MIDTRANS_CLIENT_KEY', ''),
+        'server_key' => env('MIDTRANS_SERVER_KEY', ''),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
+    'xendit' => [
+        'secret_key' => env('XENDIT_SECRET_KEY', ''),
+        'webhook_token' => env('XENDIT_WEBHOOK_TOKEN', ''),
+        'callback_token' => env('XENDIT_CALLBACK_TOKEN', ''),
+        'base_url' => env('XENDIT_BASE_URL', 'https://api.xendit.co'),
+    ],
 
 ];
+
 

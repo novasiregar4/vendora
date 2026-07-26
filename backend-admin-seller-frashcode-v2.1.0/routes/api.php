@@ -31,9 +31,11 @@ use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\Payments\FlutterwaveController;
+use App\Http\Controllers\Payments\MidtransController;
 use App\Http\Controllers\Payments\PaystackController;
 use App\Http\Controllers\Payments\RazorpayController;
 use App\Http\Controllers\Payments\StripeController;
+use App\Http\Controllers\Payments\XenditController;
 use Illuminate\Support\Facades\Route;
 
 use function Pest\Laravel\get;
@@ -297,6 +299,18 @@ Route::post('paystack/refund', [PaystackController::class, 'refundPayment']);
 
 Route::post('flutterwave/webhook', [FlutterwaveController::class, 'handleWebhook'])->name('flutterwave.webhook');
 
+// midtrans routes
+Route::post('payment/midtrans/token', [MidtransController::class, 'createToken']);
+Route::get('payment/midtrans/status/{orderId}', [MidtransController::class, 'getStatus']);
+Route::post('webhook/midtrans', [MidtransController::class, 'handleWebhook'])->name('midtrans.webhook');
+Route::post('midtrans/webhook', [MidtransController::class, 'handleWebhook']);
+
+// xendit routes
+Route::post('payment/xendit/invoice', [XenditController::class, 'createInvoice']);
+Route::post('webhook/xendit', [XenditController::class, 'handleWebhook'])->name('xendit.webhook');
+Route::post('xendit/webhook', [XenditController::class, 'handleWebhook']);
+
 Route::post('/test-fcm', [NotificationController::class, 'test']);
 Route::post('/test-fcms', [NotificationController::class, 'sendBulk']);
 //Route::post('test-email', [NotificationController::class, 'testEmail'])->name('test-email');
+

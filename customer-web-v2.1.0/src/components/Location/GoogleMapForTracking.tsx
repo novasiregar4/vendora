@@ -1,4 +1,5 @@
 import { FC, useEffect, useRef, useCallback } from "react";
+import type { DeliveryLocationResponse } from "@/types/ApiResponse";
 
 // Updated interface to match the delivery boy structure from API
 interface DeliveryBoyInfo {
@@ -28,22 +29,53 @@ interface StoreLocation {
 }
 
 interface GoogleMapForTrackingProps {
-  customerLocation: { lat: number; lng: number };
-  riderLocation: { lat: number; lng: number } | null;
+  data?: DeliveryLocationResponse;
+  customerLocation?: { lat: number; lng: number };
+  riderLocation?: { lat: number; lng: number } | null;
   storeLocations?: StoreLocation[];
-  customerAddress: string;
+  customerAddress?: string;
   riderInfo?: DeliveryBoyInfo;
-  isLoading: boolean;
+  isLoading?: boolean;
 }
 
 const GoogleMapForTracking: FC<GoogleMapForTrackingProps> = ({
-  customerLocation,
-  riderLocation,
-  storeLocations = [],
-  customerAddress,
-  riderInfo,
-  isLoading,
+  data,
+  customerLocation: propsCustomerLocation,
+  riderLocation: propsRiderLocation,
+  storeLocations: propsStoreLocations = [],
+  customerAddress: propsCustomerAddress = "",
+  riderInfo: propsRiderInfo,
+  isLoading = false,
 }) => {
+  const deliveryBoyData = data?.delivery_boy?.data;
+
+  const customerLocation = propsCustomerLocation ?? (data?.order ? {
+    lat: parseFloat(data.order.shipping_latitude),
+    lng: parseFloat(data.order.shipping_longitude),
+  } : { lat: 0, lng: 0 });
+
+  const riderLocation = propsRiderLocation !== undefined ? propsRiderLocation : (deliveryBoyData ? {
+    lat: parseFloat(deliveryBoyData.latitude),
+    lng: parseFloat(deliveryBoyData.longitude),
+  } : null);
+
+  const customerAddress = propsCustomerAddress || data?.order?.shipping_address || "";
+
+  const storeLocations = propsStoreLocations.length > 0 ? propsStoreLocations : (data?.route?.route_details
+    ? data.route.route_details
+        .filter((r) => r.store_id !== null && r.latitude !== null && r.longitude !== null)
+        .map((r) => ({
+          id: r.store_id!,
+          name: r.store_name || "Store",
+          lat: typeof r.latitude === "string" ? parseFloat(r.latitude) : (r.latitude as number),
+          lng: typeof r.longitude === "string" ? parseFloat(r.longitude) : (r.longitude as number),
+          address: r.address || "",
+          city: r.city || "",
+          state: r.state || "",
+        }))
+    : []);
+
+  const riderInfo = propsRiderInfo ?? (deliveryBoyData?.delivery_boy as unknown as DeliveryBoyInfo | undefined);
   const mapRef = useRef<HTMLDivElement>(null);
   const googleMapRef = useRef<google.maps.Map | null>(null);
   const customerMarkerRef =

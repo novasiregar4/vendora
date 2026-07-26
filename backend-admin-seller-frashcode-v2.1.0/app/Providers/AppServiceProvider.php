@@ -32,7 +32,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\ServiceProvider;
+
 
 
 class AppServiceProvider extends ServiceProvider
@@ -86,7 +88,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        // Serialize Carbon dates to ISO-8601 string format with timezone offset
+        Carbon::serializeUsing(static function (Carbon $date): string {
+            return $date->toIso8601String();
+        });
+
         // Load settings with safe guards
+
         [$systemSettings, $appSettings] = $this->loadSettings();
 
         // Override the configuration default with the admin-configured timezone.

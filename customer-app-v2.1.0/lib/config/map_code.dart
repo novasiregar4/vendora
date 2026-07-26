@@ -345,7 +345,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
       if (mounted) {
         setState(() {
           _currentAddress =
-              "Sample Address, ${_centerLocation.latitude.toStringAsFixed(4)}, ${_centerLocation.longitude.toStringAsFixed(4)}";
+              "Location (${_centerLocation.latitude.toStringAsFixed(4)}, ${_centerLocation.longitude.toStringAsFixed(4)})";
         });
       }
     }

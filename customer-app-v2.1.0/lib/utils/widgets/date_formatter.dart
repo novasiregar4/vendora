@@ -4,7 +4,7 @@ import '../../config/indonesia_localization.dart';
 
 class DateFormatter {
   static String formatOrderPlaced(String backendDateTime) {
-    final DateTime dt = DateTime.parse(backendDateTime);
+    final DateTime dt = IndonesiaLocalization.parseBackendDate(backendDateTime);
     return DateFormat(
       IndonesiaLocalization.dateTimePattern,
       IndonesiaLocalization.localeName,
@@ -16,11 +16,11 @@ class DateFormatter {
     return DateFormat(
       IndonesiaLocalization.dateTimePattern,
       IndonesiaLocalization.localeName,
-    ).format(DateTime.parse(backendDateTime));
+    ).format(IndonesiaLocalization.parseBackendDate(backendDateTime));
   }
 
   static String relativeTime(String backendDateTime) {
-    final DateTime date = DateTime.parse(backendDateTime);
+    final DateTime date = IndonesiaLocalization.parseBackendDate(backendDateTime);
     final DateTime now = DateTime.now();
     final Duration diff = now.difference(date);
 

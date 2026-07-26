@@ -7,7 +7,9 @@ namespace App\Services\Payments\Adapters;
 use App\Enums\PaymentStatusEnum;
 use App\Interfaces\PaymentGatewayInterface;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OrderPaymentTransaction;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -19,8 +21,8 @@ final readonly class XenditAdapter implements PaymentGatewayInterface
 
     public function __construct()
     {
-        $this->secretKey = config('services.xendit.secret_key', '');
-        $this->webhookToken = config('services.xendit.webhook_token', '');
+        $this->secretKey = (string) \config('services.xendit.secret_key', '');
+        $this->webhookToken = (string) \config('services.xendit.webhook_token', '');
     }
 
     /**
@@ -41,8 +43,8 @@ final readonly class XenditAdapter implements PaymentGatewayInterface
             'payer_email' => $params['customer_email'] ?? 'customer@example.com',
             'description' => 'Pembayaran Pesanan #' . $orderId,
             'currency' => 'IDR',
-            'success_redirect_url' => $params['finish_url'] ?? config('app.url') . '/payment/success',
-            'failure_redirect_url' => $params['failure_url'] ?? config('app.url') . '/payment/failed',
+            'success_redirect_url' => $params['finish_url'] ?? \config('app.url') . '/payment/success',
+            'failure_redirect_url' => $params['failure_url'] ?? \config('app.url') . '/payment/failed',
         ];
 
         $response = Http::withBasicAuth($this->secretKey, '')
@@ -53,7 +55,6 @@ final readonly class XenditAdapter implements PaymentGatewayInterface
             Log::error('Xendit Invoice Creation Failed', [
                 'order_id' => $orderId,
                 'status' => $response->status(),
-                'body' => $response->body(),
             ]);
 
             return [
@@ -93,9 +94,7 @@ final readonly class XenditAdapter implements PaymentGatewayInterface
         }
 
         if (!hash_equals($this->webhookToken, (string) $incomingToken)) {
-            Log::error('Xendit Webhook Adapter: Invalid token verification failure.', [
-                'provided' => $incomingToken,
-            ]);
+            Log::error('Xendit Webhook Adapter: Invalid token verification failure.');
             return false;
         }
 
@@ -111,47 +110,86 @@ final readonly class XenditAdapter implements PaymentGatewayInterface
             throw new InvalidArgumentException('Token validation failed for Xendit webhook.');
         }
 
-        $externalId = $payload['external_id'] ?? null;
-        $status = strtoupper($payload['status'] ?? '');
-        $transactionId = $payload['id'] ?? $externalId;
+        $externalId = (string) ($payload['external_id'] ?? '');
+        $status = strtoupper((string) ($payload['status'] ?? ''));
+        $transactionId = (string) ($payload['id'] ?? $externalId);
+        $incomingAmount = (float) ($payload['amount'] ?? 0.0);
+        $incomingCurrency = strtoupper((string) ($payload['currency'] ?? 'IDR'));
 
         Log::info('Processing Xendit Webhook Adapter', [
             'external_id' => $externalId,
+            'transaction_id' => $transactionId,
             'status' => $status,
+            'payment_gateway' => 'xendit',
         ]);
 
-        $order = Order::find($externalId);
-        if (!$order) {
-            Log::error("Xendit Adapter: Order #{$externalId} not found.");
+        if ($incomingCurrency !== 'IDR') {
+            Log::error('Xendit Webhook Adapter: Mismatched currency.', [
+                'external_id' => $externalId,
+                'currency' => $incomingCurrency,
+            ]);
             return false;
         }
 
-        $paymentStatus = match ($status) {
-            'PAID', 'SETTLED' => PaymentStatusEnum::COMPLETED(),
-            'EXPIRED' => PaymentStatusEnum::FAILED(),
-            'PENDING' => PaymentStatusEnum::PENDING(),
-            default => PaymentStatusEnum::PENDING(),
-        };
+        return DB::transaction(function () use ($externalId, $transactionId, $status, $incomingAmount, $incomingCurrency, $payload) {
+            $order = Order::where('id', $externalId)->lockForUpdate()->first();
+            if (!$order) {
+                Log::error("Xendit Adapter: Order #{$externalId} not found.");
+                return false;
+            }
 
-        OrderPaymentTransaction::updateOrCreate(
-            ['transaction_id' => $transactionId],
-            [
-                'order_id' => $order->id,
-                'user_id' => $order->user_id,
-                'amount' => $payload['amount'] ?? $order->total_payable,
-                'currency' => $payload['currency'] ?? 'IDR',
-                'payment_method' => 'xendit',
-                'payment_status' => $paymentStatus,
-                'message' => 'Status Webhook Xendit: ' . $status,
-                'payment_details' => json_encode($payload),
-            ]
-        );
+            // Amount validation
+            $orderTotal = (float) $order->total_payable;
+            if (abs($incomingAmount - $orderTotal) > 0.01) {
+                Log::error("Xendit Adapter: Mismatched payment amount for Order #{$externalId}.", [
+                    'external_id' => $externalId,
+                    'incoming_amount' => $incomingAmount,
+                    'order_total' => $orderTotal,
+                ]);
+                return false;
+            }
 
-        if ($paymentStatus === PaymentStatusEnum::COMPLETED()) {
-            Order::capturePayment($order->id);
-        }
+            $paymentStatus = match ($status) {
+                'PAID', 'SETTLED' => PaymentStatusEnum::COMPLETED(),
+                'EXPIRED' => PaymentStatusEnum::FAILED(),
+                'PENDING' => PaymentStatusEnum::PENDING(),
+                default => PaymentStatusEnum::PENDING(),
+            };
 
-        return true;
+            // Idempotency check
+            $existingTx = OrderPaymentTransaction::where('transaction_id', $transactionId)->first();
+            if ($existingTx && (string) $existingTx->payment_status === (string) PaymentStatusEnum::COMPLETED()) {
+                Log::info("Xendit Adapter: Duplicate callback ignored for COMPLETED transaction {$transactionId}.");
+                return true;
+            }
+
+            // Prevent invalid status transition
+            if ((string) $order->payment_status === (string) PaymentStatusEnum::COMPLETED() && $paymentStatus !== PaymentStatusEnum::COMPLETED()) {
+                Log::warning("Xendit Adapter: Ignored status transition from COMPLETED to {$paymentStatus} for Order #{$externalId}.");
+                return true;
+            }
+
+            OrderPaymentTransaction::updateOrCreate(
+                ['transaction_id' => $transactionId],
+                [
+                    'order_id' => $order->id,
+                    'user_id' => $order->user_id,
+                    'amount' => $incomingAmount,
+                    'currency' => $incomingCurrency,
+                    'payment_method' => 'xendit',
+                    'payment_status' => $paymentStatus,
+                    'message' => 'Status Webhook Xendit: ' . $status,
+                    'payment_details' => json_encode($payload),
+                ]
+            );
+
+            if ($paymentStatus === PaymentStatusEnum::COMPLETED()) {
+                Order::capturePayment($order->id);
+                OrderItem::capturePayment($order->id);
+            }
+
+            return true;
+        });
     }
 
     /**
@@ -170,7 +208,7 @@ final readonly class XenditAdapter implements PaymentGatewayInterface
         if ($response->failed()) {
             Log::error('Xendit Refund Failed', [
                 'transaction_id' => $transactionId,
-                'body' => $response->body(),
+                'status' => $response->status(),
             ]);
 
             return [

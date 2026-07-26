@@ -370,13 +370,13 @@ class StripeController extends Controller
             $data = $event->data->object;
 
 
-            Log::info("Stripe Webhook Payload: " . $data);
             $paymentType = $data->metadata->type ?? 'order_payment';
             $transaction = $this->findTransaction(paymentType: $paymentType, data: $data);
 
-            Log::info("webhook " . ($transaction ? "transaction found" : "transaction not found"));
-            Log::info("Stripe Event Type: " . $event->type);
-
+            Log::info("Stripe Webhook event: " . ($transaction ? "transaction found" : "transaction not found"), [
+                'event_type' => $event->type,
+                'payment_type' => $paymentType,
+            ]);
 
             $this->handleWebhookEvent($event, $paymentType, $data, $transaction);
 
@@ -385,10 +385,10 @@ class StripeController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::info("Stripe Webhook Payload: " . $payload);
             Log::error("Stripe Webhook Error: " . $e->getMessage());
             return response()->json(['error' => 'Server Error'], 500);
         }
+
     }
 
     private function handleWebhookEvent(object $event, string $paymentType, object $data, $transaction): void
@@ -513,7 +513,7 @@ class StripeController extends Controller
 
     private function handleRefund(string $paymentType, $transaction, object $data): void
     {
-        Log::info(" data = " . $data);
+
         if ($transaction === null) {
             Log::warning('event refund.updated Transaction not found for refund update', ['payment_id' => $data->id ?? null]);
             return;

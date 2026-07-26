@@ -17,6 +17,20 @@ class IndonesiaLocalization {
   static const String dateTimePattern = 'dd/MM/yyyy HH:mm';
   static const String timePattern = 'HH:mm';
 
+  /// Safely parse date strings from backend.
+  /// If timezone offset is missing, interprets timestamp as Asia/Jakarta (+07:00).
+  static DateTime parseBackendDate(String dateStr) {
+    final trimmed = dateStr.trim();
+    if (trimmed.isEmpty) return DateTime.now();
+    if (!trimmed.contains('Z') &&
+        !trimmed.contains('+') &&
+        !RegExp(r'-\d{2}:\d{2}$').hasMatch(trimmed)) {
+      final formattedStr = trimmed.replaceAll(' ', 'T') + '+07:00';
+      return DateTime.parse(formattedStr);
+    }
+    return DateTime.parse(trimmed);
+  }
+
   /// Convert an instant to Western Indonesian Time (WIB, UTC+7).
   /// Indonesia does not observe daylight saving time.
   static DateTime toJakarta(DateTime value) =>

@@ -17,7 +17,7 @@ import {
   Order,
 } from "@/types/ApiResponse";
 import { getDeliveryBoyLocation } from "@/routes/api";
-import OpenStreetMapTracking from "@/components/Location/OpenStreetMapTracking";
+import GoogleMapForTracking from "@/components/Location/GoogleMapForTracking";
 import {
   MapPin,
   Package,
@@ -149,10 +149,9 @@ const TrackOrderModal: FC<TrackOrderModalProps> = ({
           ) : deliveryData ? (
             <>
               <div className="h-[420px] rounded-md overflow-hidden">
-                <OpenStreetMapTracking
+                <GoogleMapForTracking
                   data={deliveryData}
                   isLoading={isLoading}
-                  useTransportLayer={false}
                 />
               </div>
 
