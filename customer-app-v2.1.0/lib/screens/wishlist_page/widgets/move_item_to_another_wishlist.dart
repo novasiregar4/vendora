@@ -120,7 +120,7 @@ class MoveToWishlistSheetBody extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       shrinkWrap: true,
                       itemCount: filteredItems.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 4),
+                      separatorBuilder: (_, _) => const SizedBox(height: 4),
                       itemBuilder: (context, index) {
                         final item = filteredItems[index];
                         final countText = '${item.itemsCount ?? 0} items';

@@ -182,7 +182,7 @@ class _StackedThumbs extends StatelessWidget {
               : CachedNetworkImage(
                   imageUrl: url,
                   fit: BoxFit.cover,
-                  errorWidget: (_, __, ___) => Icon(
+                  errorWidget: (_, _, _) => Icon(
                     TablerIcons.package,
                     size: 12.sp,
                     color: scheme.onSurfaceVariant,

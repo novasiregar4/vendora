@@ -78,7 +78,7 @@ class CreateOrderRequest extends FormRequest
             'attachments.*.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx'],
         ];
 
-        if (in_array($this->input('payment_type'), [PaymentTypeEnum::STRIPE(), PaymentTypeEnum::RAZORPAY(), PaymentTypeEnum::PAYSTACK()])) {
+        if (in_array($this->input('payment_type'), [PaymentTypeEnum::STRIPE(), PaymentTypeEnum::RAZORPAY(), PaymentTypeEnum::PAYSTACK()], true)) {
             $rules['transaction_id'] = ['required', 'string'];
         }
         if (!empty($this->input('redirect_url'))) {

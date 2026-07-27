@@ -244,7 +244,7 @@ class PaymentRepository {
           {
             'amount': (amount * 100).round(),
             'currency': currency,
-            if (additionalData != null) 'additionalData': additionalData,
+            'additionalData': ?additionalData,
           },
         );
       }

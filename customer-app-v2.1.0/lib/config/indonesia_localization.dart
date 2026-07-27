@@ -27,7 +27,7 @@ class IndonesiaLocalization {
     if (!trimmed.contains('Z') &&
         !trimmed.contains('+') &&
         !RegExp(r'-\d{2}:\d{2}$').hasMatch(trimmed)) {
-      final formattedStr = trimmed.replaceAll(' ', 'T') + '+07:00';
+      final formattedStr = '${trimmed.replaceAll(' ', 'T')}+07:00';
       return DateTime.parse(formattedStr);
     }
     return DateTime.parse(trimmed);

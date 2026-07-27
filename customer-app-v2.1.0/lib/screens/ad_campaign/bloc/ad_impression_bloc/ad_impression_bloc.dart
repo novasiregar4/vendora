@@ -8,9 +8,8 @@ part 'ad_impression_event.dart';
 part 'ad_impression_state.dart';
 
 class AdImpressionBloc extends Bloc<AdImpressionEvent, AdImpressionState> {
-  AdImpressionBloc({required AdTrackingService trackingService})
-      : _trackingService = trackingService,
-        super(const AdImpressionIdle()) {
+  AdImpressionBloc({required this._trackingService})
+      : super(const AdImpressionIdle()) {
     on<RecordImpression>(_onRecordImpression);
     on<FlushImpressions>(_onFlushImpressions);
   }

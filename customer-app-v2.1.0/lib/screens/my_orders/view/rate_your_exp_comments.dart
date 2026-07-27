@@ -839,7 +839,7 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
                   width: 76.w,
                   height: 76.w,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     width: 76.w,
                     height: 76.w,
                     color: Colors.grey[200],
@@ -871,7 +871,7 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
               width: 76.w,
               height: 76.w,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 width: 76.w,
                 height: 76.w,
                 color: Colors.grey[200],

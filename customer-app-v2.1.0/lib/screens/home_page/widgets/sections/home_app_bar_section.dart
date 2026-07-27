@@ -53,7 +53,7 @@ class HomeAppBarSection extends StatelessWidget {
         ),
       ),
       actions: [
-        if (notificationsAction != null) notificationsAction!,
+        ?notificationsAction,
         const SizedBox(width: 10),
       ],
       bottom: canUseTabController

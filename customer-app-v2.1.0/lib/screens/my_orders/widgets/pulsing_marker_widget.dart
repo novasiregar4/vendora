@@ -68,7 +68,7 @@ class _PulsingMarkerWidgetState extends State<PulsingMarkerWidget>
       height: widget.size,
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (_, __) {
+        builder: (_, _) {
           return Stack(
             alignment: Alignment.center,
             children: [

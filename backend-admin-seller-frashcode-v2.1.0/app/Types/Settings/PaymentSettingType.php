@@ -47,6 +47,11 @@ class PaymentSettingType implements SettingInterface
     public string $flutterwaveEncryptionKey = "";
     public string $flutterwaveWebhookSecret = "";
     public string $flutterwaveCurrencyCode = "";
+    public bool $midtransPayment = false;
+    public string $midtransPaymentMode = "test";
+    public string $midtransMerchantId = "";
+    public string $midtransClientKey = "";
+    public string $midtransServerKey = "";
 
 
     protected static function getValidationRules(): array
@@ -85,6 +90,11 @@ class PaymentSettingType implements SettingInterface
             'flutterwaveEncryptionKey' => 'required_if:flutterwavePayment,true',
             'flutterwaveWebhookSecret' => 'required_if:flutterwavePayment,true',
             'flutterwaveCurrencyCode' => ['required_if:flutterwavePayment,true', new Enum(FlutterwaveCurrencyCodeEnum::class)],
+            'midtransPayment' => 'nullable|boolean',
+            'midtransPaymentMode' => ['required_if:midtransPayment,true', new Enum(PaymentModeEnum::class)],
+            'midtransMerchantId' => 'required_if:midtransPayment,true',
+            'midtransClientKey' => 'required_if:midtransPayment,true',
+            'midtransServerKey' => 'required_if:midtransPayment,true',
         ];
     }
 
@@ -121,6 +131,11 @@ class PaymentSettingType implements SettingInterface
             'flutterwaveEncryptionKey.required_if' => __('labels.flutterwave_encryption_key') . ' is required when ' . __('labels.enable_flutterwave_payment') . ' is enabled.',
             'flutterwaveWebhookSecret.required_if' => __('labels.flutterwave_webhook_secret') . ' is required when ' . __('labels.enable_flutterwave_payment') . ' is enabled.',
             'flutterwaveCurrencyCode.required_if' => __('labels.flutterwave_currency_code') . ' is required when ' . __('labels.enable_flutterwave_payment') . ' is enabled.',
+            'midtransPaymentMode.required_if' => __('labels.midtrans_payment_mode') . ' is required when ' . __('labels.enable_midtrans_payment') . ' is enabled.',
+            'midtransPaymentMode.enum' => 'The selected ' . __('labels.midtrans_payment_mode') . ' is invalid.',
+            'midtransMerchantId.required_if' => __('labels.midtrans_merchant_id') . ' is required when ' . __('labels.enable_midtrans_payment') . ' is enabled.',
+            'midtransClientKey.required_if' => __('labels.midtrans_client_key') . ' is required when ' . __('labels.enable_midtrans_payment') . ' is enabled.',
+            'midtransServerKey.required_if' => __('labels.midtrans_server_key') . ' is required when ' . __('labels.enable_midtrans_payment') . ' is enabled.',
         ];
     }
 }

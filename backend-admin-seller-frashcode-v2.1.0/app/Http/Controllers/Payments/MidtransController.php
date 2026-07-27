@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Payments;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Enums\Payment\PaymentTypeEnum;
+use App\Enums\PaymentStatusEnum;
 use App\Services\Payments\Adapters\MidtransAdapter;
 use App\Services\Payments\PaymentGatewayManager;
 use Exception;
@@ -32,75 +34,45 @@ class MidtransController extends Controller
     {
         try {
             $validated = $request->validate([
-                'order_id' => 'nullable|string',
-                'gross_amount' => 'nullable|numeric|min:1',
-                'usage_type' => 'nullable|string',
-                'order_data' => 'nullable|array',
-                'customer_details' => 'nullable|array',
+                'order_id' => 'required|integer',
                 'finish_url' => 'nullable|url',
             ]);
 
-            $orderId = $validated['order_id'] ?? null;
-            $grossAmount = $validated['gross_amount'] ?? null;
-            $customerName = 'Customer';
-            $customerEmail = 'customer@example.com';
-            $customerPhone = '';
+            $order = Order::with('user')
+                ->whereKey($validated['order_id'])
+                ->where('user_id', $request->user()->id)
+                ->first();
 
-            // Extract from order_data payload if sent by Next.js frontend
-            if (!empty($validated['order_data']) && is_array($validated['order_data'])) {
-                $orderData = $validated['order_data'];
-                if (!$orderId && !empty($orderData['id'])) {
-                    $orderId = (string) $orderData['id'];
-                }
-                if (!$grossAmount && !empty($orderData['total_payable'])) {
-                    $grossAmount = (float) $orderData['total_payable'];
-                } elseif (!$grossAmount && !empty($orderData['amount'])) {
-                    $grossAmount = (float) $orderData['amount'];
-                }
-            }
-
-            // Look up Order in DB if order_id is present
-            if ($orderId) {
-                $order = Order::find($orderId);
-                if ($order) {
-                    $grossAmount = $grossAmount ?: (float) $order->total_payable;
-                    if ($order->user) {
-                        $customerName = trim(($order->user->first_name ?? '') . ' ' . ($order->user->last_name ?? '')) ?: 'Customer';
-                        $customerEmail = $order->user->email ?? 'customer@example.com';
-                        $customerPhone = $order->user->mobile ?? '';
-                    }
-                }
-            }
-
-            if (empty($validated['order_id']) && !empty($orderId)) {
-                $validated['order_id'] = (string) $orderId;
-            }
-
-            if (!$orderId) {
-                $orderId = 'ORD-' . time() . '-' . rand(1000, 9999);
-            }
-
-            if (!$grossAmount || $grossAmount <= 0) {
+            if (!$order) {
                 return \response()->json([
                     'success' => false,
-                    'message' => 'Jumlah pembayaran (gross_amount) tidak valid.',
+                    'message' => 'Pesanan tidak ditemukan.',
+                    'data' => null,
+                ], 404);
+            }
+
+            if ((string) $order->payment_method !== PaymentTypeEnum::MIDTRANS()) {
+                return \response()->json([
+                    'success' => false,
+                    'message' => 'Metode pembayaran pesanan bukan Midtrans.',
                     'data' => null,
                 ], 422);
             }
 
-            // Override customer details if provided explicitly
-            if (!empty($validated['customer_details'])) {
-                $customerName = $validated['customer_details']['first_name'] ?? $customerName;
-                $customerEmail = $validated['customer_details']['email'] ?? $customerEmail;
-                $customerPhone = $validated['customer_details']['phone'] ?? $customerPhone;
+            if ((string) $order->payment_status === PaymentStatusEnum::COMPLETED()) {
+                return \response()->json([
+                    'success' => false,
+                    'message' => 'Pesanan sudah dibayar.',
+                    'data' => null,
+                ], 409);
             }
 
             $params = [
-                'order_id' => (string) $orderId,
-                'gross_amount' => (int) round($grossAmount),
-                'customer_name' => $customerName,
-                'customer_email' => $customerEmail,
-                'customer_phone' => $customerPhone,
+                'order_id' => (string) $order->id,
+                'gross_amount' => (int) round((float) $order->total_payable),
+                'customer_name' => trim((string) ($order->billing_name ?? $order->user?->name ?? 'Customer')),
+                'customer_email' => (string) ($order->email ?? $order->user?->email ?? 'customer@example.com'),
+                'customer_phone' => (string) ($order->billing_phone ?? $order->user?->mobile ?? ''),
                 'finish_url' => $validated['finish_url'] ?? null,
             ];
 
@@ -123,12 +95,12 @@ class MidtransController extends Controller
                 'snap_token' => $token,
                 'token' => $token,
                 'redirect_url' => $redirectUrl,
-                'order_id' => (string) $orderId,
+                'order_id' => (string) $order->id,
                 'data' => [
                     'snap_token' => $token,
                     'token' => $token,
                     'redirect_url' => $redirectUrl,
-                    'order_id' => (string) $orderId,
+                    'order_id' => (string) $order->id,
                 ],
             ];
 
@@ -151,9 +123,11 @@ class MidtransController extends Controller
      * Check transaction status by orderId.
      * Endpoint: GET /api/payment/midtrans/status/{orderId}
      */
-    public function getStatus(string $orderId): JsonResponse
+    public function getStatus(Request $request, string $orderId): JsonResponse
     {
-        $order = Order::find($orderId);
+        $order = Order::whereKey($orderId)
+            ->where('user_id', $request->user()->id)
+            ->first();
 
         if (!$order) {
             return \response()->json([

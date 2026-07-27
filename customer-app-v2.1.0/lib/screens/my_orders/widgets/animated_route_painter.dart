@@ -52,7 +52,7 @@ class _AnimatedRouteLayerState extends State<AnimatedRouteLayer>
 
     return AnimatedBuilder(
       animation: _controller,
-      builder: (_, __) {
+      builder: (_, _) {
         return CustomPaint(
           size: Size(camera.size.width, camera.size.height),
           isComplex: true,

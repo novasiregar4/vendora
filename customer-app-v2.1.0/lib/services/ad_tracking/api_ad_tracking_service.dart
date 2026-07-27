@@ -9,7 +9,7 @@ import '../../screens/ad_campaign/repo/ad_campaign_repo.dart';
 import 'ad_tracking_service.dart';
 
 class ApiAdTrackingService implements AdTrackingService {
-  ApiAdTrackingService({required AdCampaignRepo repo}) : _repo = repo;
+  ApiAdTrackingService({required this._repo});
 
   final AdCampaignRepo _repo;
   final List<AdTrackingEvent> _impressionBuffer = [];

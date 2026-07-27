@@ -1,8 +1,8 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
 export "FLUTTER_ROOT=D:\2026\flutter\flutter"
-export "FLUTTER_APPLICATION_PATH=D:\platform vendore\vendora\customer-app-v2.1.0"
-export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=D:\platform vendore\vendora\customer-app-v2.1.0\ios\Flutter\ephemeral\Packages\.packages\FlutterFramework"
+export "FLUTTER_APPLICATION_PATH=D:\platform vendore\devi ardiani\vendora\customer-app-v2.1.0"
+export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=D:\platform vendore\devi ardiani\vendora\customer-app-v2.1.0\ios\Flutter\ephemeral\Packages\.packages\FlutterFramework"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_TARGET=lib\main.dart"
 export "FLUTTER_BUILD_DIR=build"

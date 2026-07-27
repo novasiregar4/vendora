@@ -19,7 +19,6 @@ import 'config/indonesia_localization.dart';
 import 'config/theme.dart';
 import 'l10n/app_localizations.dart';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_http_inspector/flutter_http_inspector.dart';
 
 void main() async {

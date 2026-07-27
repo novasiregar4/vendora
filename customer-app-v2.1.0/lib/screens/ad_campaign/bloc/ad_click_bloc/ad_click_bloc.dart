@@ -8,9 +8,8 @@ part 'ad_click_event.dart';
 part 'ad_click_state.dart';
 
 class AdClickBloc extends Bloc<AdClickEvent, AdClickState> {
-  AdClickBloc({required AdTrackingService trackingService})
-      : _trackingService = trackingService,
-        super(const AdClickIdle()) {
+  AdClickBloc({required this._trackingService})
+      : super(const AdClickIdle()) {
     on<RecordClick>(_onRecordClick);
     on<FlushClicks>(_onFlushClicks);
   }

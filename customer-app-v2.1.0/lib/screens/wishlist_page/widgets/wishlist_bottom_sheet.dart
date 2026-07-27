@@ -133,7 +133,7 @@ class AddToWishlistSheetBody extends StatelessWidget {
                         shrinkWrap: true,
                         physics: const AlwaysScrollableScrollPhysics(),
                         itemCount: state.hasReachedMax ? state.wishlistData.length : state.wishlistData.length + 1,
-                        separatorBuilder: (_, __) => const SizedBox(height: 4),
+                        separatorBuilder: (_, _) => const SizedBox(height: 4),
                         itemBuilder: (context, index) {
                           if (index >= state.wishlistData.length) {
                             return const Padding(

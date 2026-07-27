@@ -55,7 +55,7 @@ class _PulsingIconState extends State<PulsingIcon>
           // Pulsing ring
           AnimatedBuilder(
             animation: _ctrl,
-            builder: (_, __) => Transform.scale(
+            builder: (_, _) => Transform.scale(
               scale: _scale.value,
               child: Opacity(
                 opacity: _opacity.value,

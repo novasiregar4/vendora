@@ -75,7 +75,7 @@ class _AnimatedDashedRouteState extends State<AnimatedDashedRoute>
 
     return AnimatedBuilder(
       animation: _opacity,
-      builder: (_, __) => Stack(
+      builder: (_, _) => Stack(
         children: [
           // Draw a dashed curved arc between each consecutive pair
           for (int i = 0; i < waypoints.length - 1; i++)

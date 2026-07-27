@@ -300,8 +300,8 @@ Route::post('paystack/refund', [PaystackController::class, 'refundPayment']);
 Route::post('flutterwave/webhook', [FlutterwaveController::class, 'handleWebhook'])->name('flutterwave.webhook');
 
 // midtrans routes
-Route::post('payment/midtrans/token', [MidtransController::class, 'createToken']);
-Route::get('payment/midtrans/status/{orderId}', [MidtransController::class, 'getStatus']);
+Route::post('payment/midtrans/token', [MidtransController::class, 'createToken'])->middleware('auth:sanctum');
+Route::get('payment/midtrans/status/{orderId}', [MidtransController::class, 'getStatus'])->middleware('auth:sanctum');
 Route::post('webhook/midtrans', [MidtransController::class, 'handleWebhook'])->name('midtrans.webhook');
 Route::post('midtrans/webhook', [MidtransController::class, 'handleWebhook']);
 
@@ -313,4 +313,3 @@ Route::post('xendit/webhook', [XenditController::class, 'handleWebhook']);
 Route::post('/test-fcm', [NotificationController::class, 'test']);
 Route::post('/test-fcms', [NotificationController::class, 'sendBulk']);
 //Route::post('test-email', [NotificationController::class, 'testEmail'])->name('test-email');
-

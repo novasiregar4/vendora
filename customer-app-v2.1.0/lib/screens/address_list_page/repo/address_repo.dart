@@ -6,6 +6,36 @@ import '../../../config/helper.dart';
 
 class AddressRepository {
 
+  Map<String, dynamic> _buildAddressPayload({
+    required String addressLine1,
+    required String addressLine2,
+    required String city,
+    required String landmark,
+    required String state,
+    required String zipcode,
+    required String mobile,
+    required String addressType,
+    required String country,
+    required String countryCode,
+    required String latitude,
+    required String longitude,
+  }) {
+    return {
+      'address_line1': addressLine1,
+      'address_line2': addressLine2,
+      'city': city,
+      'landmark': landmark,
+      'state': state,
+      'zipcode': zipcode,
+      'mobile': mobile,
+      'address_type': addressType.toLowerCase(),
+      'country': country,
+      'country_code': countryCode,
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+  }
+
   Future<Map<String, dynamic>> addAddressRequest({
     required String addressLine1,
     required String addressLine2,
@@ -24,21 +54,20 @@ class AddressRepository {
 
       final response = await AppHelpers.apiBaseHelper.postAPICall(
         ApiRoutes.addAddressApi,
-          AppHelpers.isDemo ? AppHelpers.defaultFullAddress
-            : {
-          "address_line1": addressLine1,
-          "address_line2": addressLine2,
-          "city": city,
-          "landmark": landmark,
-          "state": state,
-          "zipcode": zipcode,
-          "mobile": mobile,
-          "address_type": addressType.toLowerCase(),
-          "country": country,
-          "country_code": countryCode,
-          "latitude": latitude,
-          "longitude": longitude
-        }
+        _buildAddressPayload(
+          addressLine1: addressLine1,
+          addressLine2: addressLine2,
+          city: city,
+          landmark: landmark,
+          state: state,
+          zipcode: zipcode,
+          mobile: mobile,
+          addressType: addressType,
+          country: country,
+          countryCode: countryCode,
+          latitude: latitude,
+          longitude: longitude,
+        ),
       );
 
       if(response.statusCode == 200 || response.statusCode == 201) {
@@ -111,21 +140,20 @@ class AddressRepository {
     try{
       final response = await AppHelpers.apiBaseHelper.putAPICall(
           '${ApiRoutes.updateAddressesApi}${addressId.toString()}',
-          AppHelpers.isDemo ? AppHelpers.defaultFullAddress
-              : {
-            'address_line1': addressLine1,
-            'address_line2': addressLine2,
-            'city': city,
-            'landmark': landmark,
-            'state': state,
-            'zipcode': zipcode,
-            'mobile': mobile,
-            'address_type': addressType.toLowerCase(),
-            'country': country,
-            'country_code': countryCode,
-            'latitude': latitude,
-            'longitude': longitude
-          }
+          _buildAddressPayload(
+            addressLine1: addressLine1,
+            addressLine2: addressLine2,
+            city: city,
+            landmark: landmark,
+            state: state,
+            zipcode: zipcode,
+            mobile: mobile,
+            addressType: addressType,
+            country: country,
+            countryCode: countryCode,
+            latitude: latitude,
+            longitude: longitude,
+          ),
       );
       if(response.statusCode == 200) {
         return response.data;

@@ -113,10 +113,10 @@ class OrderItemsRow extends StatelessWidget {
         width: 36.w,
         height: 36.w,
         fit: BoxFit.cover,
-        placeholder: (_, __) => Container(
+        placeholder: (_, _) => Container(
           color: scheme.surfaceContainer,
         ),
-        errorWidget: (_, __, ___) => Container(
+        errorWidget: (_, _, _) => Container(
           width: 36.w,
           height: 36.w,
           color: scheme.surfaceContainer,

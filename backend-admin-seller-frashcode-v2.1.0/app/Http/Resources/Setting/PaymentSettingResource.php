@@ -42,6 +42,10 @@ class PaymentSettingResource extends JsonResource
                 'flutterwavePaymentMode' => $this->value['flutterwavePaymentMode'] ?? '',
                 'flutterwavePublicKey' => $this->value['flutterwavePublicKey'] ?? '',
                 'flutterwaveCurrencyCode' => $this->value['flutterwaveCurrencyCode'] ?? '',
+                'midtransPayment' => $this->value['midtransPayment'] ?? false,
+                'midtransPaymentMode' => $this->value['midtransPaymentMode'] ?? 'test',
+                'midtransMerchantId' => $this->value['midtransMerchantId'] ?? '',
+                'midtransClientKey' => $this->value['midtransClientKey'] ?? '',
             ]
         ];
 
@@ -59,6 +63,7 @@ class PaymentSettingResource extends JsonResource
                 'flutterwaveSecretKey' => $this->value['flutterwaveSecretKey'] ?? '',
                 'flutterwaveEncryptionKey' => $this->value['flutterwaveEncryptionKey'] ?? '',
                 'flutterwaveWebhookSecret' => $this->value['flutterwaveWebhookSecret'] ?? '',
+                'midtransServerKey' => $this->value['midtransServerKey'] ?? '',
             ]);
         }
 

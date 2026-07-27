@@ -154,6 +154,7 @@ class Setting extends Model
                 PaymentTypeEnum::RAZORPAY(),
                 PaymentTypeEnum::PAYSTACK(),
                 PaymentTypeEnum::FLUTTERWAVE(),
+                PaymentTypeEnum::MIDTRANS(),
             ];
 
             if (!$onlyGateway) {

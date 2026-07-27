@@ -67,7 +67,7 @@ class _AnimatedPulsingLineState extends State<AnimatedPulsingLine>
           // Animated fill overlay
           AnimatedBuilder(
             animation: _fill,
-            builder: (_, __) => Container(
+            builder: (_, _) => Container(
               width: widget.width,
               height: widget.height * _fill.value,
               decoration: BoxDecoration(

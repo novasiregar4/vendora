@@ -1,11 +1,9 @@
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hyper_local/utils/widgets/custom_scaffold/custom_scaffold.dart';
 
-import '../../../config/global.dart';
 import '../../../config/settings_data_instance.dart';
 
 /// Enum that represents every policy you need.

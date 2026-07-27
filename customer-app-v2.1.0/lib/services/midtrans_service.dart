@@ -59,7 +59,7 @@ class MidtransService {
             'email': customerEmail,
             'phone': customerPhone,
           },
-          if (itemDetails != null) 'item_details': itemDetails,
+          'item_details': ?itemDetails,
         },
         options: Options(
           headers: {

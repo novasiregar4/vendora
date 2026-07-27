@@ -520,7 +520,10 @@ class OrderService
      */
     private function handleOrderCreationFailure(array $data): void
     {
-        if ($data['payment_type'] !== PaymentTypeEnum::COD() && $data['payment_type'] !== PaymentTypeEnum::WALLET() && $data['payment_type'] !== PaymentTypeEnum::FLUTTERWAVE()) {
+        if ($data['payment_type'] !== PaymentTypeEnum::COD()
+            && $data['payment_type'] !== PaymentTypeEnum::WALLET()
+            && $data['payment_type'] !== PaymentTypeEnum::FLUTTERWAVE()
+            && $data['payment_type'] !== PaymentTypeEnum::MIDTRANS()) {
             $this->paymentService->processOrderRefund(paymentMethod: $data['payment_type'], transactionId: $data['transaction_id']);
         }
     }

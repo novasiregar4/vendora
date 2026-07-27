@@ -16,6 +16,7 @@ use ArchTech\Enums\Values;
  * @method static STRIPE()
  * @method static PAYSTACK()
  * @method static FLUTTERWAVE()
+ * @method static MIDTRANS()
  * @method static POS_CASH()
  * @method static POS_UPI()
  * @method static POS_CUSTOM()
@@ -32,6 +33,7 @@ enum PaymentTypeEnum: string
 
     case PAYSTACK = 'paystackPayment';
     case FLUTTERWAVE = 'flutterwavePayment';
+    case MIDTRANS = 'midtransPayment';
     case POS_CASH = 'posCash';
     case POS_UPI = 'posUpi';
     case POS_CUSTOM = 'posCustom';

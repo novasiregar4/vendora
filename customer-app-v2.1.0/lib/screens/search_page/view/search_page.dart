@@ -967,7 +967,7 @@ class SearchPopUp extends StatelessWidget {
           SizedBox(height: 16.h),
           ValueListenableBuilder<bool>(
             valueListenable: isListening,
-            builder: (_, listening, __) {
+            builder: (_, listening, _) {
               return Text(
                 listening ? l10n.listening : l10n.noSpeechDetected,
                 style: TextStyle(
@@ -982,7 +982,7 @@ class SearchPopUp extends StatelessWidget {
       actions: [
         ValueListenableBuilder<bool>(
           valueListenable: isListening,
-          builder: (_, listening, __) {
+          builder: (_, listening, _) {
             return Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

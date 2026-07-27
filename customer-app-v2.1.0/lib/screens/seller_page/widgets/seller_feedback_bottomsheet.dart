@@ -287,7 +287,7 @@ class _RatingSection extends StatelessWidget {
             itemSize: isTablet(context) ? 16.h : 18.w,
             itemPadding: EdgeInsets.symmetric(horizontal: 4.w),
             glow: false,
-            itemBuilder: (_, __) =>
+            itemBuilder: (_, _) =>
             const Icon(AppTheme.ratingStarIconFilled, color: AppTheme.ratingStarColor),
             onRatingUpdate: onChanged,
           ),

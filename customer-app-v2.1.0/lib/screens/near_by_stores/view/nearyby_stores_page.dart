@@ -224,7 +224,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
           const EdgeInsetsGeometry.directional(end: 12, start: 12, bottom: 12),
       child: ValueListenableBuilder(
         valueListenable: _searchController,
-        builder: (context, TextEditingValue value, __) {
+        builder: (context, TextEditingValue value, _) {
           return CustomTextFormField(
             controller: _searchController,
             hintText: AppLocalizations.of(context)!.searchForStore,

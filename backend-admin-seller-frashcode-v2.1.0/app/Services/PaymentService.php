@@ -8,6 +8,7 @@ use App\Http\Controllers\Payments\FlutterwaveController;
 use App\Http\Controllers\Payments\PaystackController;
 use App\Http\Controllers\Payments\RazorpayController;
 use App\Http\Controllers\Payments\StripeController;
+use App\Services\Payments\Adapters\MidtransAdapter;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderPaymentTransaction;
@@ -22,6 +23,7 @@ class PaymentService
 
     protected PaystackController $paystackController;
     protected FlutterwaveController $flutterwaveController;
+    protected MidtransAdapter $midtransAdapter;
 
     public function __construct()
     {
@@ -29,6 +31,7 @@ class PaymentService
         $this->stripeController = app(StripeController::class);
         $this->paystackController = app(PaystackController::class);
         $this->flutterwaveController = app(FlutterwaveController::class);
+        $this->midtransAdapter = app(MidtransAdapter::class);
     }
 
     public function prePaymentOrderVerification($transactionId, $order): void
@@ -82,6 +85,27 @@ class PaymentService
                     throw new \Exception($result['message']);
                 }
                 return $result;
+            case PaymentTypeEnum::MIDTRANS():
+                $result = $this->midtransAdapter->createTransaction([
+                    'order_id' => (string) $order->id,
+                    'gross_amount' => (int) round((float) $order->total_payable),
+                    'customer_name' => trim((string) ($order->billing_name ?? $order->user?->name ?? 'Customer')),
+                    'customer_email' => (string) ($order->email ?? $order->user?->email ?? 'customer@example.com'),
+                    'customer_phone' => (string) ($order->billing_phone ?? $order->user?->mobile ?? ''),
+                    'finish_url' => $redirectUrl ?? config('app.frontendUrl', config('app.url')),
+                ]);
+                if ($result['success'] === false) {
+                    throw new \Exception($result['message']);
+                }
+                return [
+                    'success' => true,
+                    'message' => $result['message'],
+                    'data' => [
+                        'token' => $result['token'],
+                        'redirect_url' => $result['redirect_url'],
+                        'link' => $result['redirect_url'],
+                    ],
+                ];
             default:
                 return [];
         }
@@ -153,6 +177,7 @@ class PaymentService
                 return $verifiedResponse;
             case PaymentTypeEnum::COD():
             case PaymentTypeEnum::FLUTTERWAVE():
+            case PaymentTypeEnum::MIDTRANS():
             case PaymentTypeEnum::WALLET():
                 return $verifiedResponse;
 
@@ -201,8 +226,31 @@ class PaymentService
                     Log::info('Paystack Payment refunded successfully', ['transaction_id' => $transactionId]);
                     DB::commit();
                     break;
+                case PaymentTypeEnum::MIDTRANS():
+                    if (!$transaction) {
+                        DB::rollBack();
+                        return;
+                    }
+                    $result = $this->midtransAdapter->refundTransaction(
+                        $transactionId,
+                        (float) $transaction->amount,
+                        'Order cancellation refund',
+                    );
+                    if ($result['success'] === false) {
+                        Log::error('Midtrans Error in refunding payment: ' . $result['message'], ['transaction_id' => $transactionId]);
+                        DB::rollBack();
+                        return;
+                    }
+                    $transaction->update([
+                        'payment_status' => PaymentStatusEnum::REFUNDED(),
+                        'message' => 'Midtrans refund requested successfully',
+                    ]);
+                    Log::info('Midtrans Payment refunded successfully', ['transaction_id' => $transactionId]);
+                    DB::commit();
+                    break;
                 default:
                     Log::error('Error in refunding payment: Unsupported payment method');
+                    DB::rollBack();
                     break;
             }
         } catch (\Exception $e) {

@@ -162,7 +162,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get current => 'Current';
 
   @override
-  String get cart => 'Cart';
+  String get cart => 'Keranjang';
 
   @override
   String get viewCouponOffers => 'View Coupon & Offers';

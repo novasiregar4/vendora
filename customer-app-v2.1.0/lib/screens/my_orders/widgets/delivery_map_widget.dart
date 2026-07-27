@@ -44,8 +44,8 @@ class DeliveryMapWidget extends StatelessWidget {
         ),
         PolylineLayer(
           polylines: [
-            if (travelledPolyline != null) travelledPolyline!,
-            if (remainingPolyline != null) remainingPolyline!,
+            ?travelledPolyline,
+            ?remainingPolyline,
             ...curvedDashedPolylines,
           ],
         ),

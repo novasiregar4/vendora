@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Services\Payments\Adapters;
 
+use App\Enums\Order\OrderItemStatusEnum;
+use App\Enums\Payment\PaymentTypeEnum;
 use App\Enums\PaymentStatusEnum;
+use App\Enums\SettingTypeEnum;
+use App\Events\Order\OrderStatusUpdated;
 use App\Interfaces\PaymentGatewayInterface;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\OrderPaymentTransaction;
+use App\Services\SettingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -23,9 +27,20 @@ final readonly class MidtransAdapter implements PaymentGatewayInterface
 
     public function __construct()
     {
-        $this->serverKey = (string) \config('services.midtrans.server_key', '');
-        $this->merchantId = (string) \config('services.midtrans.merchant_id', '');
-        $this->isProduction = (bool) \config('services.midtrans.is_production', false);
+        $settings = app(SettingService::class)->getSettingValues(SettingTypeEnum::PAYMENT());
+        $configuredServerKey = trim((string) ($settings['midtransServerKey'] ?? ''));
+        $configuredMerchantId = trim((string) ($settings['midtransMerchantId'] ?? ''));
+        $hasAdminConfiguration = $configuredServerKey !== '' || $configuredMerchantId !== '';
+        $this->serverKey = $configuredServerKey !== ''
+            ? $configuredServerKey
+            : (string) \config('services.midtrans.server_key', '');
+        $this->merchantId = $configuredMerchantId !== ''
+            ? $configuredMerchantId
+            : (string) \config('services.midtrans.merchant_id', '');
+        $mode = (string) ($settings['midtransPaymentMode'] ?? 'test');
+        $this->isProduction = $hasAdminConfiguration
+            ? $mode === 'live'
+            : filter_var(\config('services.midtrans.is_production', false), FILTER_VALIDATE_BOOLEAN);
         $this->snapBaseUrl = $this->isProduction
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
@@ -63,6 +78,8 @@ final readonly class MidtransAdapter implements PaymentGatewayInterface
 
         $response = Http::withBasicAuth($this->serverKey, '')
             ->acceptJson()
+            ->connectTimeout(5)
+            ->timeout(15)
             ->post($this->snapBaseUrl, $payload);
 
         if ($response->failed()) {
@@ -145,6 +162,11 @@ final readonly class MidtransAdapter implements PaymentGatewayInterface
         $incomingMerchantId = (string) ($payload['merchant_id'] ?? '');
         $grossAmount = (float) ($payload['gross_amount'] ?? 0.0);
 
+        if ($orderId === '' || $transactionId === '') {
+            Log::error('Midtrans Webhook Adapter: Missing order or transaction identity.');
+            return false;
+        }
+
         Log::info('Processing Midtrans Webhook Adapter', [
             'order_id' => $orderId,
             'transaction_id' => $transactionId,
@@ -177,6 +199,11 @@ final readonly class MidtransAdapter implements PaymentGatewayInterface
                 return false;
             }
 
+            if ((string) $order->payment_method !== PaymentTypeEnum::MIDTRANS()) {
+                Log::error("Midtrans Adapter: Payment method mismatch for Order #{$orderId}.");
+                return false;
+            }
+
             // Amount validation: Compare callback amount against order total payable
             $orderTotal = (float) $order->total_payable;
             if (abs($grossAmount - $orderTotal) > 0.01) {
@@ -191,20 +218,37 @@ final readonly class MidtransAdapter implements PaymentGatewayInterface
             $paymentStatus = match ($transactionStatus) {
                 'capture' => ($fraudStatus === 'accept') ? PaymentStatusEnum::COMPLETED() : PaymentStatusEnum::PENDING(),
                 'settlement' => PaymentStatusEnum::COMPLETED(),
-                'cancel', 'deny', 'expire' => PaymentStatusEnum::FAILED(),
+                'cancel', 'deny', 'expire', 'chargeback' => PaymentStatusEnum::FAILED(),
+                'refund' => PaymentStatusEnum::REFUNDED(),
+                'partial_refund', 'partial_chargeback' => PaymentStatusEnum::PARTIALLY_REFUNDED(),
                 'pending' => PaymentStatusEnum::PENDING(),
                 default => PaymentStatusEnum::PENDING(),
             };
 
-            // Idempotency check: Ignore duplicate callbacks if transaction is already completed
+            // Bind a gateway transaction to exactly one order.
             $existingTx = OrderPaymentTransaction::where('transaction_id', $transactionId)->first();
-            if ($existingTx && (string) $existingTx->payment_status === (string) PaymentStatusEnum::COMPLETED()) {
+            if ($existingTx && (int) $existingTx->order_id !== (int) $order->id) {
+                Log::error('Midtrans Adapter: Transaction is already owned by another order.', [
+                    'order_id' => $order->id,
+                    'transaction_id' => $transactionId,
+                ]);
+                return false;
+            }
+
+            // Duplicate completion notifications are safe no-ops. Refund and
+            // chargeback notifications must still be allowed to advance state.
+            if ($existingTx
+                && (string) $existingTx->payment_status === (string) PaymentStatusEnum::COMPLETED()
+                && $paymentStatus === PaymentStatusEnum::COMPLETED()) {
                 Log::info("Midtrans Adapter: Duplicate callback ignored for COMPLETED transaction {$transactionId}.");
                 return true;
             }
 
-            // Prevent invalid status transition (e.g. marking COMPLETED order as FAILED via replay)
-            if ((string) $order->payment_status === (string) PaymentStatusEnum::COMPLETED() && $paymentStatus !== PaymentStatusEnum::COMPLETED()) {
+            // Prevent a stale payment notification from reversing a completed
+            // order; explicit refund/chargeback states remain processable.
+            if ((string) $order->payment_status === (string) PaymentStatusEnum::COMPLETED()
+                && in_array($paymentStatus, [PaymentStatusEnum::PENDING(), PaymentStatusEnum::FAILED()], true)
+                && !in_array($transactionStatus, ['chargeback'], true)) {
                 Log::warning("Midtrans Adapter: Ignored status transition from COMPLETED to {$paymentStatus} for Order #{$orderId}.");
                 return true;
             }
@@ -216,7 +260,7 @@ final readonly class MidtransAdapter implements PaymentGatewayInterface
                     'user_id' => $order->user_id,
                     'amount' => $grossAmount,
                     'currency' => 'IDR',
-                    'payment_method' => 'midtrans',
+                    'payment_method' => PaymentTypeEnum::MIDTRANS(),
                     'payment_status' => $paymentStatus,
                     'message' => 'Status Webhook Midtrans: ' . $transactionStatus,
                     'payment_details' => json_encode($payload),
@@ -224,8 +268,24 @@ final readonly class MidtransAdapter implements PaymentGatewayInterface
             );
 
             if ($paymentStatus === PaymentStatusEnum::COMPLETED()) {
-                Order::capturePayment($order->id);
-                OrderItem::capturePayment($order->id);
+                Order::capturePaymentFromOrder($order);
+
+                foreach ($order->items()->get() as $orderItem) {
+                    $oldStatus = (string) $orderItem->status;
+                    if ($oldStatus === OrderItemStatusEnum::AWAITING_STORE_RESPONSE()) {
+                        continue;
+                    }
+                    $orderItem->update(['status' => OrderItemStatusEnum::AWAITING_STORE_RESPONSE()]);
+                    event(new OrderStatusUpdated(
+                        orderItem: $orderItem,
+                        oldStatus: $oldStatus,
+                        newStatus: OrderItemStatusEnum::AWAITING_STORE_RESPONSE(),
+                        source: 'system',
+                    ));
+                }
+            } elseif (in_array($paymentStatus, [PaymentStatusEnum::REFUNDED(), PaymentStatusEnum::PARTIALLY_REFUNDED(), PaymentStatusEnum::FAILED()], true)) {
+                $order->payment_status = $paymentStatus;
+                $order->save();
             }
 
             return true;
@@ -237,12 +297,18 @@ final readonly class MidtransAdapter implements PaymentGatewayInterface
      */
     public function refundTransaction(string $transactionId, float|int $amount, ?string $reason = null): array
     {
+        if (empty($this->serverKey)) {
+            throw new InvalidArgumentException('Midtrans Server Key is not configured.');
+        }
+
         $refundUrl = ($this->isProduction
             ? 'https://api.midtrans.com/v2/'
             : 'https://api.sandbox.midtrans.com/v2/') . $transactionId . '/refund';
 
         $response = Http::withBasicAuth($this->serverKey, '')
             ->acceptJson()
+            ->connectTimeout(5)
+            ->timeout(15)
             ->post($refundUrl, [
                 'refund_key' => 'refund_' . time() . '_' . $transactionId,
                 'amount' => (int) $amount,

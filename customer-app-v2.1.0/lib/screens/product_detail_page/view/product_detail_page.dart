@@ -183,7 +183,7 @@ class _ProductDetailPageState extends State<ProductDetailPage>
           listeners: [
             // Pre-existing (kept as a no-op slot — some downstream code
             BlocListener<AddToCartBloc, AddToCartState>(
-              listener: (_, __) {},
+              listener: (_, _) {},
             ),
             // Catches server-side cart errors (e.g.
             BlocListener<CartBloc, CartState>(
